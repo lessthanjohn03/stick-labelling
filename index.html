@@ -21,6 +21,7 @@ aside.side { border-right: 1px solid var(--line); background: var(--panel); padd
 h1 { font-size: 1.05rem; }
 .side h3 { font: 600 0.68rem/1 ui-monospace, Menlo, monospace; letter-spacing: 0.09em; text-transform: uppercase; color: var(--fg3); margin-bottom: 8px; }
 .side section { display: flex; flex-direction: column; gap: 8px; }
+.side h3 .n { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; margin-right: 7px; border-radius: 50%; background: var(--accent); color: #1a1400; letter-spacing: 0; }
 label { display: flex; flex-direction: column; gap: 3px; font-size: 0.8rem; color: var(--fg2); }
 input, select, button { font: inherit; color: var(--fg); background: #0f1113; border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; }
 button { cursor: pointer; background: #23282c; }
@@ -36,6 +37,7 @@ button[aria-pressed="true"]:not(.primary) { border-color: var(--accent); color: 
 .takes button { width: 100%; text-align: left; display: flex; justify-content: space-between; gap: 8px; }
 .takes button[aria-current="true"] { border-color: var(--accent); }
 .takes small, .muted { color: var(--fg3); }
+.takes small { white-space: nowrap; }
 .muted { font-size: 0.8rem; }
 .msg { font-size: 0.8rem; color: var(--fg2); overflow-wrap: anywhere; }
 .msg.bad { color: var(--bad); }
@@ -121,24 +123,35 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 8px; }
 <body>
 <aside class="side">
   <h1>Stroke Labeller</h1>
+  <button id="howto" type="button" class="link">How this works</button>
 
   <section>
-    <h3>Videos</h3>
-    <ul class="takes" id="takes"></ul>
-    <p class="muted" id="noTakes" hidden>None yet. Add one below.</p>
+    <h3><b class="n">1</b>Your name</h3>
+    <input id="labeller" aria-label="Your name" placeholder="Type your name" autocomplete="off" spellcheck="false" maxlength="24">
+    <p class="muted">Your labels are saved under it.</p>
   </section>
 
   <section>
-    <h3>Add a video</h3>
-    <select id="clip" aria-label="Video"></select>
+    <h3><b class="n">2</b>Choose your video</h3>
+    <button id="addClip" type="button">Choose a video file…</button>
+    <input id="file" type="file" accept="video/*,.mov,.mp4" hidden>
+    <label id="clipBox"><span class="local-only">Or one already in the folder</span><span class="remote-only">Chosen video</span>
+      <select id="clip"></select>
+    </label>
+  </section>
+
+  <section>
+    <h3><b class="n">3</b>Check these</h3>
     <div class="row">
       <label>Tempo (bpm)<input id="tempo" type="number" min="40" max="300" value="120"></label>
       <label>Exercise<select id="exercise"><option value="8r8l">8R8L</option><option value="2h8r8l">2 Heights</option></select></label>
     </div>
     <label>Video speed<select id="speed"><option value="">Work it out from the sound</option><option value="1">Normal speed</option><option value="4">Slow motion, 4×</option><option value="8">Slow motion, 8×</option></select></label>
+  </section>
+
+  <section>
+    <h3><b class="n">4</b>Find the strokes</h3>
     <button id="ingest" class="primary" type="button">Find the strokes</button>
-    <button id="addClip" type="button">Choose a file…</button>
-    <input id="file" type="file" accept="video/*,.mov,.mp4" hidden>
     <p class="msg" id="ingestMsg"></p>
   </section>
 
@@ -148,9 +161,10 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 8px; }
   </section>
 
   <section class="remote-only">
-    <h3>Send your results</h3>
-    <button id="send" class="primary" type="button">Save my results file</button>
+    <h3><b class="n">5</b>Send your results</h3>
+    <button id="send" class="primary" type="button" disabled>Save my results file</button>
     <p class="msg" id="sendMsg">When you have finished, or want to stop for now, save the results file and send it with the video.</p>
+    <button id="saveFile" type="button" class="link" hidden disabled>Save them as a file instead</button>
   </section>
 
   <section class="local-only">
@@ -161,11 +175,11 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 8px; }
     <pre id="trainLog" hidden></pre>
   </section>
 
-  <section style="margin-top:auto">
-    <label>Your name (labels are saved under it)
-      <input id="labeller" autocomplete="off" spellcheck="false" maxlength="24">
-    </label>
-    <button id="howto" type="button" class="link">How this works</button>
+  <section id="takesBox" hidden>
+    <h3>Videos you have started</h3>
+    <ul class="takes" id="takes"></ul>
+    <p class="muted local-only">Click one to carry on with it.</p>
+    <p class="muted remote-only">Your clicks for these are saved in this browser. To carry on with one, choose the same video file again (step 2) and press Find the strokes.</p>
   </section>
 </aside>
 
@@ -175,13 +189,14 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 8px; }
     <div class="stagewrap">
       <canvas id="stage"></canvas>
       <canvas id="lens" width="200" height="200" hidden></canvas>
-      <div class="empty" id="empty">Pick a video on the left to start.</div>
+      <div class="empty" id="empty">Start on the left: type your name, choose your video, check the tempo, then press “Find the strokes”.</div>
     </div>
     <div id="coach" aria-live="polite">
       <p class="coach-step">Start here</p>
-      <h2>Pick a video</h2>
-      <p class="coach-body">Choose a video from the list on the left. This panel will then tell you, one click at a time, what to do.</p>
-      <p class="why">If the list is empty, pick one under "Add a video" and press <b>Find the strokes</b>.</p>
+      <h2>Four steps on the left</h2>
+      <p class="coach-body"><b>1</b> Type your name. <b>2</b> Choose your video file: the original, not an edited copy. <b>3</b> Check the tempo, the exercise and the speed. <b>4</b> Press <b>Find the strokes</b>.<br><br>This panel then tells you, one click at a time, what to do.</p>
+      <p class="why local-only">Started one before? Click it under “Videos you have started”.</p>
+      <p class="why remote-only">Stopped part-way before? Your clicks are saved in this browser: choose the same video file again and press <b>Find the strokes</b>.</p>
     </div>
   </div>
   <div class="transport">
