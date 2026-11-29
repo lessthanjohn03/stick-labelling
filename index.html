@@ -91,6 +91,12 @@ main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 10
 .transport { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); gap: 8px; align-items: center; }
 #scrub { width: 100%; accent-color: var(--accent); padding: 0; border: 0; background: none; }
 #readout { font: 0.78rem ui-monospace, Menlo, monospace; color: var(--fg2); grid-column: 1 / -1; }
+#strip { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-end; }
+#strip .strip-say { flex-basis: 100%; margin: 0; font-size: 0.8rem; color: var(--fg2); }
+#strip button { position: relative; padding: 0; border-width: 2px; background-repeat: no-repeat; background-color: #000; }
+#strip button span { position: absolute; left: 0; bottom: 0; padding: 0 4px; font: 600 0.68rem ui-monospace, Menlo, monospace; background: #000a; color: var(--fg2); }
+#strip button.heard span { color: var(--warn); }
+#strip button[aria-current="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
 #chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 #chips button { min-width: 38px; padding: 4px 6px; font: 600 0.74rem ui-monospace, Menlo, monospace; border-bottom-width: 3px; }
 #chips button.R { border-bottom-color: var(--right); }
@@ -129,6 +135,7 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 8px; }
       <label>Tempo (bpm)<input id="tempo" type="number" min="40" max="300" value="120"></label>
       <label>Exercise<select id="exercise"><option value="8r8l">8R8L</option><option value="2h8r8l">2 Heights</option></select></label>
     </div>
+    <label>Video speed<select id="speed"><option value="">Work it out from the sound</option><option value="1">Normal speed</option><option value="4">Slow motion, 4×</option><option value="8">Slow motion, 8×</option></select></label>
     <button id="ingest" class="primary" type="button">Find the strokes</button>
     <button id="addClip" type="button">Choose a file…</button>
     <input id="file" type="file" accept="video/*,.mov,.mp4" hidden>
@@ -184,6 +191,7 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 8px; }
     <input id="scrub" type="range" min="0" max="0" value="0" aria-label="Frame">
     <div id="readout"></div>
   </div>
+  <div id="strip" hidden></div>
   <div id="chips"></div>
   <details class="keys">
     <summary>Keyboard shortcuts</summary>
