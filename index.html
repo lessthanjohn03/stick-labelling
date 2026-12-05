@@ -49,18 +49,26 @@ pre { margin: 0; font: 0.72rem/1.4 ui-monospace, Menlo, monospace; color: var(--
 kbd { font: 0.78rem ui-monospace, Menlo, monospace; background: #2a3035; border-radius: 4px; padding: 1px 5px; }
 
 main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 10px; padding: 12px 16px; min-height: 0; }
+#offline { flex-basis: 100%; border: 2px solid var(--bad); border-radius: 8px; padding: 8px 12px; color: var(--fg); font-size: 0.95rem; }
+#offline b { color: var(--bad); }
+.toprow { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
 #steps { display: flex; gap: 8px; flex-wrap: wrap; }
+/* what the right-hand panel is asking for, said again above the picture, pointing at the panel */
+#nextbar { font-size: 0.95rem; color: var(--fg); border: 1px solid var(--accent); border-radius: 8px; padding: 4px 12px; }
+#nextbar b { color: var(--accent); }
+#nextbar i { font-style: normal; color: var(--fg2); font-size: 0.85rem; margin-left: 6px; }
 .pillstep { font-size: 0.82rem; color: var(--fg3); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
 .pillstep.now { color: #1a1400; background: var(--accent); border-color: var(--accent); font-weight: 650; }
 .pillstep.done { color: var(--good); border-color: var(--good); }
-.work { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 12px; min-height: 0; }
+.work { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 12px; min-height: 0; }
 .stagewrap { position: relative; min-height: 0; background: #000; border-radius: 8px; overflow: hidden; }
 #stage { width: 100%; height: 100%; display: block; cursor: crosshair; }
 #lens { position: absolute; top: 10px; right: 10px; width: 200px; height: 200px; border: 1px solid var(--fg3); border-radius: 6px; pointer-events: none; }
 .empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--fg2); text-align: center; padding: 24px; font-size: 1rem; }
 
 /* the coach */
-#coach { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+#coach { background: var(--panel); border: 2px solid var(--accent); border-radius: 8px; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.coach-now { margin: -16px -16px 0; padding: 5px 16px; background: var(--accent); color: #1a1400; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.04em; text-transform: uppercase; }
 .coach-step { font: 600 0.7rem/1.3 ui-monospace, Menlo, monospace; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 #coach h2 { font-size: 1.3rem; line-height: 1.2; text-wrap: balance; }
 .coach-body { font-size: 0.98rem; color: var(--fg); }
@@ -81,32 +89,75 @@ main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 10
 .art .measure.solid { stroke-dasharray: none; }
 .art .arrow { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .art .cap { font: 600 11px system-ui, sans-serif; fill: var(--fg2); }
+.art .wood { fill: #d8c49a; }
+.art .yes { fill: none; stroke: var(--good); stroke-width: 2.5; }
+.art .no { fill: none; stroke: var(--bad); stroke-width: 3; stroke-linecap: round; }
+.art .capyes { font: 700 11px system-ui, sans-serif; fill: var(--good); }
+.art .capno { font: 600 11px system-ui, sans-serif; fill: var(--bad); }
+.where { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--good); border-radius: 8px; padding: 8px; }
+.where p { font-size: 0.86rem; color: var(--fg); }
+.where b { color: var(--good); }
 .sizes { display: flex; flex-direction: column; gap: 6px; }
+button.choice { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+button.choice small { font-weight: 400; }
+/* the stroke's clicks as a list: done, next, still to come */
+.plan { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.plan li { display: flex; flex-direction: column; gap: 5px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.plan .pic { align-self: flex-start; background: none; border: 0; padding: 0; font-size: 0.78rem; font-weight: 700; color: var(--fg3); text-decoration: underline dotted; }
+.plan li.now { border-color: var(--accent); }
+.plan li.now .pic { color: var(--accent); }
+.plan li.done .pic { color: var(--good); }
+.plan li.done .pic::after { content: " ✓"; }
+.plan span { display: flex; flex-wrap: wrap; gap: 4px; }
+.plan i, .plan .done { font-style: normal; font-size: 0.74rem; padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--fg3); background: none; }
+.plan span .done { color: var(--good); border-color: var(--good); } /* a finished click: press it to do it again */
+.plan span .done:hover { background: #1c4a30; }
+.plan i.now { background: var(--accent); border-color: var(--accent); color: #1a1400; font-weight: 650; }
+.plan-then { font-size: 0.78rem; color: var(--fg3); }
 .feedback { font-size: 0.9rem; border-radius: 6px; padding: 8px 10px; border: 1px solid; }
 .feedback.good { color: var(--good); border-color: var(--good); }
 .feedback.warn { color: var(--warn); border-color: var(--warn); }
 .coach-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.coverbox { display: flex; flex-direction: column; gap: 6px; border: 1px dashed var(--accent); border-radius: 8px; padding: 8px; }
+.coverbox.on { border-style: solid; }
+.coverbox p { font-size: 0.86rem; color: var(--fg); }
+.coverbox b { color: var(--accent); }
+.coverbox button { align-self: flex-start; font-weight: 650; }
 .handrow { font-size: 0.82rem; color: var(--fg3); display: flex; align-items: center; gap: 6px; }
 .handrow button { padding: 3px 9px; }
 
 /* under the picture */
-.transport { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); gap: 8px; align-items: center; }
-#scrub { width: 100%; accent-color: var(--accent); padding: 0; border: 0; background: none; }
+.transport { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); gap: 8px 12px; align-items: end; }
+/* the slider that moves through the stroke's pictures: big, yellow, and labelled with what to look for */
+.scrubbox { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+#scrubSay { display: block; font-size: 0.86rem; color: var(--fg3); }
+#scrubSay.pick { color: var(--accent); font-weight: 650; }
+#scrubSay.pick::before { content: "◀ ▶  "; }
+#scrub { -webkit-appearance: none; appearance: none; width: 100%; height: 12px; padding: 0; border: 1px solid var(--fg3); border-radius: 999px; background: #2a3035; cursor: pointer; }
+#scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); border: 3px solid #1a1400; box-shadow: 0 0 0 2px var(--accent); cursor: grab; }
+#scrub::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); border: 3px solid #1a1400; box-shadow: 0 0 0 2px var(--accent); cursor: grab; }
 #readout { font: 0.78rem ui-monospace, Menlo, monospace; color: var(--fg2); grid-column: 1 / -1; }
-#strip { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-end; }
-#strip .strip-say { flex-basis: 100%; margin: 0; font-size: 0.8rem; color: var(--fg2); }
+#strip { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-end; border: 1px solid var(--accent); border-radius: 8px; padding: 8px; }
+#strip .strip-say { flex-basis: 100%; margin: 0 0 2px; font-size: 0.9rem; color: var(--fg); }
+#strip .strip-say b { color: var(--accent); }
 #strip button { position: relative; padding: 0; border-width: 2px; background-repeat: no-repeat; background-color: #000; }
 #strip button span { position: absolute; left: 0; bottom: 0; padding: 0 4px; font: 600 0.68rem ui-monospace, Menlo, monospace; background: #000a; color: var(--fg2); }
 #strip button.heard span { color: var(--warn); }
 #strip button[aria-current="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
 #chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-#chips button { min-width: 38px; padding: 4px 6px; font: 600 0.74rem ui-monospace, Menlo, monospace; border-bottom-width: 3px; }
-#chips button.R { border-bottom-color: var(--right); }
-#chips button.L { border-bottom-color: var(--left); }
-#chips button.done { background: #1d3327; }
-#chips button.part { background: #3a3117; }
+#chips button { min-width: 38px; padding: 4px 6px; font: 600 0.74rem ui-monospace, Menlo, monospace; border-width: 2px; }
+#chips .chiphead { font-size: 0.78rem; font-weight: 650; margin: 0 2px 0 8px; }
+#chips .chiphead:first-child { margin-left: 0; }
+#chips .chiphead.R { color: var(--right); }
+#chips .chiphead.L { color: var(--left); }
+/* a stroke's box: red until it is started, yellow while it is part done, green when every click is made */
+#chips .todo { background: #3d1f1b; border-color: var(--bad); }
+#chips .part { background: #4a3c0f; border-color: var(--accent); }
+#chips .done { background: #1c4a30; border-color: var(--good); color: #d9f7e5; }
 #chips button.no { text-decoration: line-through; color: var(--fg3); }
-#chips button[aria-current="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+#chips .chipkey { margin-left: 12px; font-size: 0.74rem; color: var(--fg3); display: inline-flex; align-items: center; gap: 5px; }
+#chips .chipkey i { width: 11px; height: 11px; border: 2px solid; border-radius: 3px; margin-left: 6px; }
+#chips button[aria-current="true"] { outline: 2px solid var(--fg); outline-offset: 2px; } /* the stroke you are on: white, so it shows on any of the three colours */
 details.keys { font-size: 0.78rem; color: var(--fg3); }
 details.keys div { display: flex; flex-wrap: wrap; gap: 4px 14px; padding-top: 6px; }
 
@@ -116,6 +167,9 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 8px; }
 .intro3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 18px 0; }
 .intro3 div { display: flex; flex-direction: column; gap: 8px; }
 .intro3 b { color: var(--accent); }
+.intro2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 10px 0 18px; }
+.intro2 div { display: flex; flex-direction: column; gap: 8px; }
+.intro2 b { color: var(--good); }
 /* the browser-only page (docs/REMOTE-LABELLING.md) has no training; the local page has nothing to send */
 [data-backend="browser"] .local-only, html:not([data-backend="browser"]) .remote-only { display: none; }
 </style>
@@ -146,7 +200,7 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 8px; }
       <label>Tempo (bpm)<input id="tempo" type="number" min="40" max="300" value="120"></label>
       <label>Exercise<select id="exercise"><option value="8r8l">8R8L</option><option value="2h8r8l">2 Heights</option></select></label>
     </div>
-    <label>Video speed<select id="speed"><option value="">Work it out from the sound</option><option value="1">Normal speed</option><option value="4">Slow motion, 4×</option><option value="8">Slow motion, 8×</option></select></label>
+    <label>Camera setting it was filmed with<select id="speed"><option value="">Work it out from the sound</option><option value="240">Slow motion, 240 fps</option><option value="120">Slow motion, 120 fps</option><option value="60">Normal video, 60 fps</option><option value="30">Normal video, 30 fps</option></select></label>
   </section>
 
   <section>
@@ -184,7 +238,11 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 8px; }
 </aside>
 
 <main>
-  <div id="steps"></div>
+  <div class="toprow">
+    <p id="offline" role="alert" hidden><b>Your clicks are not being saved, and new pictures cannot load.</b> This page has lost touch with the labelling tool on this computer. Do not close or reload this page: it keeps trying, and saves everything by itself when the tool is back.</p>
+    <div id="steps"></div>
+    <p id="nextbar" hidden><b>Do this now:</b> <span id="nextNow"></span> <i>how, step by step, is in the yellow box ➜</i></p>
+  </div>
   <div class="work">
     <div class="stagewrap">
       <canvas id="stage"></canvas>
@@ -192,9 +250,10 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 8px; }
       <div class="empty" id="empty">Start on the left: type your name, choose your video, check the tempo, then press “Find the strokes”.</div>
     </div>
     <div id="coach" aria-live="polite">
+      <p class="coach-now">What to do now</p>
       <p class="coach-step">Start here</p>
       <h2>Four steps on the left</h2>
-      <p class="coach-body"><b>1</b> Type your name. <b>2</b> Choose your video file: the original, not an edited copy. <b>3</b> Check the tempo, the exercise and the speed. <b>4</b> Press <b>Find the strokes</b>.<br><br>This panel then tells you, one click at a time, what to do.</p>
+      <p class="coach-body"><b>1</b> Type your name. <b>2</b> Choose your video file: the original, not an edited copy. <b>3</b> Check the tempo, the exercise and the camera setting. <b>4</b> Press <b>Find the strokes</b>.<br><br>This panel then tells you, one click at a time, what to do.</p>
       <p class="why local-only">Started one before? Click it under “Videos you have started”.</p>
       <p class="why remote-only">Stopped part-way before? Your clicks are saved in this browser: choose the same video file again and press <b>Find the strokes</b>.</p>
     </div>
@@ -203,7 +262,10 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 8px; }
     <button id="back" type="button" title="Left arrow">◀ Back</button>
     <button id="play" type="button" title="Space">▶ Play the stroke</button>
     <button id="fwd" type="button" title="Right arrow">Forward ▶</button>
-    <input id="scrub" type="range" min="0" max="0" value="0" aria-label="Frame">
+    <div class="scrubbox">
+      <label id="scrubSay" for="scrub"></label>
+      <input id="scrub" type="range" min="0" max="0" value="0">
+    </div>
     <div id="readout"></div>
   </div>
   <div id="strip" hidden></div>
@@ -216,8 +278,9 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 8px; }
       <span><kbd>Enter</kbd> accept the app's guess / next</span>
       <span><kbd>U</kbd> undo</span>
       <span><kbd>H</kbd> can't see it</span>
-      <span><kbd>E</kbd> the stick's end is covered</span>
+      <span><kbd>E</kbd> the stick's butt is covered</span>
       <span><kbd>F</kbd> fix the fulcrum</span>
+      <span><kbd>G</kbd> show / hide the app's guesses</span>
       <span><kbd>N</kbd> not a real hit</span>
       <span><kbd>R</kbd> <kbd>L</kbd> hand</span>
       <span><kbd>[</kbd> <kbd>]</kbd> previous / next stroke</span>
@@ -228,13 +291,18 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 8px; }
 
 <dialog id="intro">
   <h2>You are teaching the app to see drumsticks</h2>
-  <p>For every hit in the video you mark both sticks twice — once when the moving stick is at its highest, and once when it lands. A stick is two clicks: its tip, then its back end.</p>
+  <p>For every hit in the video you mark both sticks on <b>two pictures</b>: one where the moving stick is at its highest, and one where it lands. A stick is two clicks — its tip, then its butt (the back end) — so a stroke is <b>eight clicks</b>, and then the page moves to the next stroke by itself.</p>
   <div class="intro3">
-    <div><div class="art" id="introA"></div><p><b>1. Mark the drum.</b> Click its left edge, then its right edge, and say how wide it is. That gives the app a ruler.</p></div>
-    <div><div class="art" id="introB"></div><p><b>2. The top of each stroke.</b> Step through the video until the stick is at its highest. Click its tip, then its back end; then the other stick's tip and back end.</p></div>
-    <div><div class="art" id="introC"></div><p><b>3. The hit.</b> The same four clicks on the picture where the tip touches the drum. Then on to the next stroke.</p></div>
+    <div><div class="art" id="introA"></div><p><b>1. Set up, once.</b> Click the drum's left edge, then its right edge, and say how wide it is: that gives the app a ruler. Then say how the player holds the sticks.</p></div>
+    <div><div class="art" id="introB"></div><p><b>2. Picture 1: the top of the stroke.</b> Step through the video until the stick is at its highest. Click its tip, then its butt; then the other stick's tip and butt.</p></div>
+    <div><div class="art" id="introC"></div><p><b>3. Picture 2: the hit.</b> A row of small pictures opens: pick the one where the tip first touches the drum, then make the same four clicks on it.</p></div>
   </div>
-  <p class="muted">The panel on the right always says what to click next. Nothing can be broken: Undo takes back any click.</p>
+  <h3>Exactly where to click — the same on every picture, for both sticks</h3>
+  <div class="intro2">
+    <div><div class="art" id="introTip"></div><p><b>The tip.</b> <span id="introTipText"></span></p></div>
+    <div><div class="art" id="introButt"></div><p><b>The butt.</b> <span id="introButtText"></span></p></div>
+  </div>
+  <p class="muted">On strokes 1, 5, 9 and 13 there are two more clicks a picture: each stick's fulcrum, where the thumb and first finger hold it. The panel on the right always lists the clicks for the stroke you are on and says which is next. Nothing can be broken: Undo takes back the last click, and pressing a finished click in that list lets you do it again.</p>
   <form method="dialog" style="margin-top:16px"><button class="primary" autofocus>Start</button></form>
 </dialog>
 <script type="module" src="app.js"></script>
