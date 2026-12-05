@@ -181,7 +181,7 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 8px; }
 
   <section>
     <h3><b class="n">1</b>Your name</h3>
-    <input id="labeller" aria-label="Your name" placeholder="Type your name" autocomplete="off" spellcheck="false" maxlength="24">
+    <input id="labeller" aria-label="Your name" placeholder="Type your name" autocomplete="off" spellcheck="false" maxlength="40">
     <p class="muted">Your labels are saved under it.</p>
   </section>
 
@@ -210,7 +210,7 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 8px; }
     <p class="msg" id="ingestMsg"></p>
   </section>
 
-  <section id="statsBox" hidden>
+  <section id="statsBox" class="local-only" hidden>
     <h3>This video so far</h3>
     <div id="stats" class="muted"></div>
   </section>
