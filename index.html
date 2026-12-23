@@ -32,6 +32,9 @@ button.link { background: none; border: 0; padding: 0; color: var(--fg3); text-d
 button[aria-pressed="true"]:not(.primary) { border-color: var(--accent); color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .row { display: flex; gap: 8px; }
+.downbeat { border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; margin: 8px 0; font-size: 0.8rem; color: var(--fg2); }
+.downbeat label.pick { flex-direction: row; align-items: center; gap: 6px; color: var(--fg); }
+.downbeat.ask { border-color: var(--bad); }
 .row > * { flex: 1; min-width: 0; }
 .takes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .takes button { width: 100%; text-align: left; display: flex; justify-content: space-between; gap: 8px; }
@@ -199,8 +202,13 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 8px; }
     <h3><b class="n">3</b>Check these</h3>
     <div class="row">
       <label>Tempo (bpm)<input id="tempo" type="number" min="40" max="300" value="120"></label>
-      <label>Exercise<select id="exercise"><option value="8r8l">8R8L</option><option value="2h8r8l">2 Heights</option></select></label>
+      <label>Exercise<select id="exercise"></select></label>
     </div>
+    <fieldset class="downbeat"><legend>Does the video end with a down beat?</legend>
+      <label class="pick"><input type="radio" name="downBeat" value="no"> No</label>
+      <label class="pick"><input type="radio" name="downBeat" value="yes"> Yes — one more right-hand note at the very end</label>
+      <p class="msg" id="exerciseSay"></p>
+    </fieldset>
     <label>Camera setting it was filmed with<select id="speed"><option value="">Work it out from the sound</option><option value="240">Slow motion, 240 fps</option><option value="120">Slow motion, 120 fps</option><option value="60">Normal video, 60 fps</option><option value="30">Normal video, 30 fps</option></select></label>
   </section>
 
