@@ -9,7 +9,7 @@
    Layout: videos on the left, the picture in the middle, the coach on the right. */
 :root {
   --bg: #121416; --panel: #1a1d20; --line: #2c3237; --fg: #e9ecec; --fg2: #aab3b8; --fg3: #7a858b;
-  --accent: #ffc440; --right: #9bd424; --left: #a78bfa; --good: #55c586; --warn: #f0b24a; --bad: #f08375;
+  --accent: #ffc440; --right: #9bd424; --left: #a78bfa; --good: #55c586; --met: #5cc8ff; --warn: #f0b24a; --bad: #f08375;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -69,7 +69,7 @@ main .toprow { grid-column: 1 / -1; }
 .left > * { min-width: 0; }
 #offline { flex-basis: 100%; border: 2px solid var(--bad); border-radius: 8px; padding: 8px 12px; color: var(--fg); font-size: 0.95rem; }
 #offline b { color: var(--bad); }
-.toprow { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.toprow { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; }
 #steps { display: flex; gap: 8px; flex-wrap: wrap; }
 /* what the right-hand panel is asking for, said again above the picture, pointing at the panel */
 #nextbar { font-size: 0.95rem; color: var(--fg); border: 1px solid var(--accent); border-radius: 8px; padding: 4px 12px; }
@@ -79,6 +79,12 @@ main .toprow { grid-column: 1 / -1; }
 .pillstep { font-size: 0.82rem; color: var(--fg3); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
 .pillstep.now { color: #1a1400; background: var(--accent); border-color: var(--accent); font-weight: 650; }
 .pillstep.done { color: var(--good); border-color: var(--good); }
+.pillstep.sent { background: var(--good); color: #06210f; font-weight: 700; animation: pop 0.5s ease-out; }
+@keyframes pop { 40% { transform: scale(1.18); } }
+@media (prefers-reduced-motion: reduce) { .pillstep.sent { animation: none; } }
+#nextbar.won { border-color: var(--good); }
+#nextbar.won b { color: var(--good); }
+#nextbar.won i { display: none; }
 .stagewrap { position: relative; min-height: 0; background: #000; border-radius: 8px; overflow: hidden; }
 #stage { width: 100%; height: 100%; display: block; cursor: crosshair; }
 #lens { position: absolute; top: 10px; right: 10px; width: 200px; height: 200px; border: 1px solid var(--fg3); border-radius: 6px; pointer-events: none; }
@@ -87,6 +93,20 @@ main .toprow { grid-column: 1 / -1; }
 /* the coach */
 #coach { background: var(--panel); border: 2px solid var(--accent); border-radius: 8px; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
 .coach-now { margin: -16px -16px 0; padding: 5px 16px; background: var(--accent); color: #1a1400; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.04em; text-transform: uppercase; }
+#coach.won { border-color: var(--good); }
+#coach.won .coach-now { background: var(--good); }
+/* the finished video, ticked off */
+.ticks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ticks li { position: relative; padding: 8px 10px 8px 36px; border: 1px solid var(--line); border-radius: 8px; display: flex; flex-direction: column; gap: 4px; }
+.ticks li::before { content: ""; position: absolute; left: 10px; top: 9px; width: 16px; height: 16px; border: 2px solid var(--fg3); border-radius: 50%; }
+.ticks li.done { border-color: var(--good); }
+.ticks li.done::before { content: "✓"; display: grid; place-items: center; background: var(--good); border-color: var(--good); color: #06210f; font: 800 12px system-ui, sans-serif; }
+.ticks b { font-weight: 650; }
+.ticks small { font-size: 0.8rem; color: var(--fg2); }
+.ticks li > span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.metbox { border: 1px solid var(--met); border-radius: 8px; padding: 8px 10px; font-size: 0.88rem; }
+.metbox b, .metline b { color: var(--met); }
+.metline { font-size: 0.88rem; }
 .coach-step { font: 600 0.7rem/1.3 ui-monospace, Menlo, monospace; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 #coach h2 { font-size: 1.3rem; line-height: 1.2; text-wrap: balance; }
 .coach-body { font-size: 0.98rem; color: var(--fg); }
@@ -158,14 +178,28 @@ button.erase { border-color: var(--bad); color: var(--bad); }
 #scrub { -webkit-appearance: none; appearance: none; width: 100%; height: 12px; padding: 0; border: 1px solid var(--fg3); border-radius: 999px; background: #2a3035; cursor: pointer; }
 #scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); border: 3px solid #1a1400; box-shadow: 0 0 0 2px var(--accent); cursor: grab; }
 #scrub::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); border: 3px solid #1a1400; box-shadow: 0 0 0 2px var(--accent); cursor: grab; }
+#scrub.away { opacity: 0.4; } /* the picture was chosen on the whole-video bar: this slider waits where it was */
+/* over the stroke's slider: its top, its hit and the metronome's click */
+#strokeMarks { position: relative; height: 22px; margin-bottom: -2px; pointer-events: none; }
+#strokeMarks i { position: absolute; bottom: 0; height: 9px; border-left: 3px solid var(--fg); margin-left: -1px; font-style: normal; }
+#strokeMarks b { position: absolute; bottom: 9px; left: -1px; transform: translateX(-50%); font: 600 10px/1.2 ui-monospace, Menlo, monospace; }
+#strokeMarks .R { color: var(--right); border-color: var(--right); }
+#strokeMarks .L { color: var(--left); border-color: var(--left); }
+#strokeMarks .click { color: var(--met); border-color: var(--met); }
+#strokeMarks .click b { transform: translateX(6px); }
+#strokeMarks .hit b { transform: translateX(calc(-100% - 2px)); }
 #readout { font: 0.78rem ui-monospace, Menlo, monospace; color: var(--fg2); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 #readout label { flex-direction: row; align-items: center; gap: 6px; font: inherit; color: var(--fg); }
 #frameNo { width: 6.5em; padding: 3px 6px; border-color: var(--accent); }
 /* the whole video: a line for every stroke; solid and tall once its hit is marked */
 .wholebox { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: var(--fg2); }
-#whole { position: relative; flex: 1; min-width: 0; height: 34px; background: #0f1113; border: 1px solid var(--fg3); border-radius: 6px; cursor: pointer; touch-action: none; }
+.wholebox > b small { display: block; font-weight: 600; font-size: 0.72rem; color: var(--met); margin-top: 8px; }
+#whole { position: relative; flex: 1; min-width: 0; height: 56px; background: #0f1113; border: 1px solid var(--fg3); border-radius: 6px; cursor: pointer; touch-action: none; }
 #whole i { position: absolute; font-style: normal; pointer-events: none; }
-#whole .tick { top: 14px; bottom: 0; width: 0; border-left: 2px dashed var(--fg3); }
+/* the lower lane: every click of the metronome heard in the video, and how many ms each marked hit is after (+) or before (−) it */
+#whole .click { bottom: 0; height: 9px; width: 3px; margin-left: -1px; background: var(--met); border-radius: 1px; }
+#whole .ms { bottom: 9px; transform: translateX(-50%); font: 600 10px/1.1 ui-monospace, Menlo, monospace; color: var(--met); }
+#whole .tick { top: 14px; bottom: 22px; width: 0; border-left: 2px dashed var(--fg3); }
 #whole .tick b { position: absolute; top: -14px; left: -1px; transform: translateX(-50%); font: 600 10px ui-monospace, Menlo, monospace; color: var(--fg3); }
 #whole .tick.marked { border-left: 3px solid var(--fg); }
 #whole .tick.R.marked { border-color: var(--right); }
@@ -173,7 +207,7 @@ button.erase { border-color: var(--bad); color: var(--bad); }
 #whole .tick.R.marked b { color: var(--right); }
 #whole .tick.L.marked b { color: var(--left); }
 #whole .tick.now b { background: var(--fg); color: #121416; border-radius: 3px; padding: 0 3px; }
-#whole .top { bottom: 0; width: 5px; height: 5px; margin-left: -2px; border-radius: 50%; background: var(--fg3); }
+#whole .top { bottom: 22px; width: 5px; height: 5px; margin-left: -2px; border-radius: 50%; background: var(--fg3); }
 #whole .top.R { background: var(--right); }
 #whole .top.L { background: var(--left); }
 #whole .head { top: -4px; bottom: -4px; width: 4px; margin-left: -2px; background: var(--accent); border-radius: 2px; box-shadow: 0 0 0 1px #1a1400; }
@@ -202,9 +236,15 @@ button.erase { border-color: var(--bad); color: var(--bad); }
 .chipkey i { width: 11px; height: 11px; border: 2px solid; border-radius: 3px; margin-left: 6px; }
 #chips button[aria-current="true"] { outline: 2px solid var(--fg); outline-offset: 2px; } /* the stroke you are on: white, so it shows on any of the three colours */
 @media (max-width: 1500px) { #nextbar i { display: none; } }
-details.keys { position: relative; margin-left: auto; font-size: 0.78rem; color: var(--fg3); }
-details.keys summary { cursor: pointer; }
-details.keys div { position: absolute; right: 0; top: 1.8em; z-index: 2; width: 320px; display: flex; flex-direction: column; gap: 6px; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--fg2); }
+details.keys { position: relative; margin-left: auto; font-size: 0.82rem; color: var(--fg2); }
+details.keys summary { cursor: pointer; list-style: none; padding: 5px 14px; border: 2px solid var(--fg); border-radius: 8px; background: #2f363b; color: var(--fg); font-weight: 650; font-size: 0.9rem; }
+details.keys summary::-webkit-details-marker { display: none; }
+details.keys summary::after { content: " ▾"; }
+details.keys[open] summary::after { content: " ▴"; }
+details.keys summary:hover, details.keys[open] summary { background: var(--fg); color: #121416; }
+details.keys h4 { margin: 4px 0 0; font-size: 0.82rem; color: var(--fg); }
+details.keys .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; }
+details.keys div { position: absolute; right: 0; top: 2.9em; max-height: 75vh; overflow-y: auto; z-index: 2; width: 320px; display: flex; flex-direction: column; gap: 6px; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--fg2); }
 
 dialog { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; padding: 24px; max-width: 780px; }
 dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
@@ -294,11 +334,16 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 8px; }
     <p id="offline" role="alert" hidden><b>Your clicks are not being saved, and new pictures cannot load.</b> This page has lost touch with the labelling tool on this computer. Do not close or reload this page: it keeps trying, and saves everything by itself when the tool is back.</p>
     <button id="sideToggle" type="button" aria-controls="side" aria-expanded="true" hidden>◀ Hide this column</button>
     <div id="steps"></div>
-    <p id="nextbar" hidden><b>Do this now:</b> <span id="nextNow"></span> <i>how, step by step, is in the yellow box ➜</i></p>
+    <p id="nextbar" hidden><b>Do this now:</b> <span id="nextNow"></span> <i>see the yellow box ➜</i></p>
     <details class="keys">
-      <summary>Keys and colours</summary>
+      <summary>Help: keys and colours</summary>
       <div>
+        <h4>Colours</h4>
+        <span><i class="swatch" style="background:var(--right)"></i>right hand <i class="swatch" style="background:var(--left);margin-left:10px"></i>left hand</span>
+        <span><i class="swatch" style="background:var(--met)"></i>the metronome's clicks heard in the video. The number over one is how many thousandths of a second (ms) your marked hit is after it (+, late) or before it (−, early)</span>
+        <span>On the whole-video bar: a dot is a stroke's top, a line is its hit (dashed until you mark it)</span>
         <span class="chipkey">A stroke's box: <i class="todo"></i>not started <i class="part"></i>started <i class="done"></i>finished</span>
+        <h4>Keys</h4>
         <span><kbd>←</kbd> <kbd>→</kbd> one frame (<kbd>shift</kbd> = five)</span>
         <span><kbd>space</kbd> play the stroke</span>
         <span><kbd>Enter</kbd> accept the app's guess / next</span>
@@ -326,11 +371,12 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 8px; }
     <button id="fwd" type="button" title="Right arrow">Forward ▶</button>
     <div class="scrubbox">
       <div class="scrubtop"><label id="scrubSay" for="scrub"></label><span id="when"></span></div>
+      <div id="strokeMarks" hidden></div>
       <input id="scrub" type="range" min="0" max="0" value="0">
     </div>
     <div class="wholebox">
-      <b>Whole video</b>
-      <div id="whole" role="slider" title="Press or drag to go anywhere. A solid line is a hit you have marked; a dashed one is still to do." aria-label="The whole video" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1"></div>
+      <b>Whole video<small>Metronome</small></b>
+      <div id="whole" role="slider" title="Press or drag to go anywhere. A solid line is a hit you have marked; a dashed one is still to do. Blue: the metronome's clicks heard in the video, and how many ms each hit is after (+) or before (−) one." aria-label="The whole video" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1"></div>
       <div id="readout"><label>Go to frame <input id="frameNo" type="number" min="1" value="1"></label><span id="frameCount"></span></div>
     </div>
   </div>
