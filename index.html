@@ -186,12 +186,14 @@ button.erase { border-color: var(--bad); color: var(--bad); }
 #strokeMarks .R { color: var(--right); border-color: var(--right); }
 #strokeMarks .L { color: var(--left); border-color: var(--left); }
 #strokeMarks .click { color: var(--met); border-color: var(--met); }
-#strokeMarks .click b { transform: translateX(6px); }
-#strokeMarks .hit b { transform: translateX(calc(-100% - 2px)); }
+#strokeMarks .top { height: 11px; }
+#strokeMarks .hit { width: 9px; height: 9px; margin-left: -4px; border: 0; border-radius: 50%; background: currentColor; }
+#strokeMarks .sayright b { transform: translateX(2px); }
+#strokeMarks .sayleft b { transform: translateX(calc(-100% + 2px)); }
 #readout { font: 0.78rem ui-monospace, Menlo, monospace; color: var(--fg2); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 #readout label { flex-direction: row; align-items: center; gap: 6px; font: inherit; color: var(--fg); }
 #frameNo { width: 6.5em; padding: 3px 6px; border-color: var(--accent); }
-/* the whole video: a line for every stroke; solid and tall once its hit is marked */
+/* the whole video: for every stroke a tall line at its top and a dot at its hit, hollow until it is marked */
 .wholebox { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: var(--fg2); }
 .wholebox > b small { display: block; font-weight: 600; font-size: 0.72rem; color: var(--met); margin-top: 8px; }
 #whole { position: relative; flex: 1; min-width: 0; height: 56px; background: #0f1113; border: 1px solid var(--fg3); border-radius: 6px; cursor: pointer; touch-action: none; }
@@ -199,17 +201,18 @@ button.erase { border-color: var(--bad); color: var(--bad); }
 /* the lower lane: every click of the metronome heard in the video, and how many ms each marked hit is after (+) or before (−) it */
 #whole .click { bottom: 0; height: 9px; width: 3px; margin-left: -1px; background: var(--met); border-radius: 1px; }
 #whole .ms { bottom: 9px; transform: translateX(-50%); font: 600 10px/1.1 ui-monospace, Menlo, monospace; color: var(--met); }
-#whole .tick { top: 14px; bottom: 22px; width: 0; border-left: 2px dashed var(--fg3); }
+#whole .tick { top: 14px; bottom: 22px; width: 0; }
 #whole .tick b { position: absolute; top: -14px; left: -1px; transform: translateX(-50%); font: 600 10px ui-monospace, Menlo, monospace; color: var(--fg3); }
-#whole .tick.marked { border-left: 3px solid var(--fg); }
-#whole .tick.R.marked { border-color: var(--right); }
-#whole .tick.L.marked { border-color: var(--left); }
-#whole .tick.R.marked b { color: var(--right); }
-#whole .tick.L.marked b { color: var(--left); }
+#whole .tick.top { width: 3px; margin-left: -1px; background: var(--fg); }
+#whole .tick.R.top { background: var(--right); }
+#whole .tick.L.top { background: var(--left); }
+#whole .tick.R.top b { color: var(--right); }
+#whole .tick.L.top b { color: var(--left); }
 #whole .tick.now b { background: var(--fg); color: #121416; border-radius: 3px; padding: 0 3px; }
-#whole .top { bottom: 22px; width: 5px; height: 5px; margin-left: -2px; border-radius: 50%; background: var(--fg3); }
-#whole .top.R { background: var(--right); }
-#whole .top.L { background: var(--left); }
+#whole .hit { bottom: 22px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; border: 2px solid var(--fg3); }
+#whole .hit.marked { border-color: var(--fg); background: var(--fg); }
+#whole .hit.R.marked { border-color: var(--right); background: var(--right); }
+#whole .hit.L.marked { border-color: var(--left); background: var(--left); }
 #whole .head { top: -4px; bottom: -4px; width: 4px; margin-left: -2px; background: var(--accent); border-radius: 2px; box-shadow: 0 0 0 1px #1a1400; }
 /* one row that scrolls sideways; its bar is always drawn, so it is seen to scroll */
 #strip { display: flex; gap: 4px; overflow: auto hidden; border: 1px solid var(--accent); border-radius: 8px; padding: 4px 4px 2px; }
@@ -221,7 +224,7 @@ button.erase { border-color: var(--bad); color: var(--bad); }
 #strip button span { position: absolute; left: 0; bottom: 0; padding: 0 4px; font: 600 0.68rem ui-monospace, Menlo, monospace; background: #000a; color: var(--fg2); }
 #strip button.heard span { color: var(--warn); }
 #strip button[aria-current="true"] { border-color: var(--accent); }
-#chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+#chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 10px; } /* clear of the whole-video bar */
 #chips button { min-width: 38px; padding: 4px 6px; font: 600 0.74rem ui-monospace, Menlo, monospace; border-width: 2px; }
 #chips .chiphead { font-size: 0.78rem; font-weight: 650; margin: 0 2px 0 8px; }
 #chips .chiphead:first-child { margin-left: 0; }
@@ -341,7 +344,7 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 8px; }
         <h4>Colours</h4>
         <span><i class="swatch" style="background:var(--right)"></i>right hand <i class="swatch" style="background:var(--left);margin-left:10px"></i>left hand</span>
         <span><i class="swatch" style="background:var(--met)"></i>the metronome's clicks heard in the video. The number over one is how many thousandths of a second (ms) your marked hit is after it (+, late) or before it (−, early)</span>
-        <span>On the whole-video bar: a dot is a stroke's top, a line is its hit (dashed until you mark it)</span>
+        <span>On the whole-video bar: a long line is a stroke's top, a dot is the moment the drum is struck (hollow until you mark it)</span>
         <span class="chipkey">A stroke's box: <i class="todo"></i>not started <i class="part"></i>started <i class="done"></i>finished</span>
         <h4>Keys</h4>
         <span><kbd>←</kbd> <kbd>→</kbd> one frame (<kbd>shift</kbd> = five)</span>
@@ -376,7 +379,7 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 8px; }
     </div>
     <div class="wholebox">
       <b>Whole video<small>Metronome</small></b>
-      <div id="whole" role="slider" title="Press or drag to go anywhere. A solid line is a hit you have marked; a dashed one is still to do. Blue: the metronome's clicks heard in the video, and how many ms each hit is after (+) or before (−) one." aria-label="The whole video" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1"></div>
+      <div id="whole" role="slider" title="Press or drag to go anywhere. A long line is the top of a stroke, a dot is its hit; a hollow dot is still to do. Blue: the metronome's clicks heard in the video, and how many ms each hit is after (+) or before (−) one." aria-label="The whole video" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1"></div>
       <div id="readout"><label>Go to frame <input id="frameNo" type="number" min="1" value="1"></label><span id="frameCount"></span></div>
     </div>
   </div>
